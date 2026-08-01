@@ -81,11 +81,17 @@ flowchart TD
     style UserAction fill:#ffe082,stroke:#ffb300,stroke-width:2px,color:#000
 ```
 
+\[참고] ⑧번 피드백 루프: 담당자가 UI에서 발송 버튼을 누르면, RDB 상태가 `sent`로 변경됨과 동시에 해당 답변이 VectorDB로 임베딩됩니다. (draft/approved 상태에서는 절대 임베딩되지 않음)
+
+***
+
 ## 절대 합의 없이 수정 금지한 것과 자유롭게 수정 가능 한것
 
 인터페이스 계약(입출력 스펙)은 고정이고, 그 계약만 지키면 내부 구현은 자유롭게 바꿔도 된다.
 
-<table><thead><tr><th width="368.4000244140625">🔶주황색 - 절대 합의 없이 수정 금지</th><th width="341.99688720703125">🟦파란색 점선 - 자유롭게 수정 가능</th></tr></thead><tbody><tr><td>인터페이스 계약. 입출력 스펙이 고정된 경계<br>이름, 필드, 타입을 바꾸면 파이프라인 전체가 깨짐</td><td>내부 구현부. 계약만 지키면 알고리즘, 모델, 문구, 파라미터를 자유롭게 바꿔도 된다.</td></tr></tbody></table>
+<table><thead><tr><th width="368.4000244140625">🔶주황색 - 절대 합의 없이 수정 금지</th><th width="341.99688720703125">🟦파란색 점선 - 자유롭게 수정 가능</th></tr></thead><tbody><tr><td>인터페이스 계약. 입출력 스펙이 고정된 경계<br>이름, 필드, 타입을 바꾸면 파이프라인 전체가 깨짐</td><td>내부 구현부. 계약만 지키면 알고리즘, 모델, 문구, 파라미터를 자유롭게 바꿔도 된다.<br><br>[주의] 프롬프트 문구(prompt.py): 수정은 자유롭지만, 분량/형식 지시를 스키마로 전부 옮기면 3b 모델에서 JSON이 잘리는 현상이 발생합니다. 수정 시 반드시 ③의 장애 사례를 먼저 확인</td></tr></tbody></table>
+
+
 
 | ⚪원통                                                 | 🟡노랑색                           |
 | --------------------------------------------------- | ------------------------------- |
@@ -108,7 +114,7 @@ flowchart TD
 > <mark style="background-color:red;">RDB 저장 로직과 이후 화면 표시 로직이 전부 이 필드 이름을 그대로 참조한다. 여기 하나만 바뀌어도 이미 저장된 draft와 새로 생성되는 draft의 구조가 달라진다.</mark>
 
 * [ ] `search(query, top_k)`의 입출력 형태\
-  <mark style="color:$info;">입력: 문자열 춰리, top\_K</mark>\ <mark style="color:$info;">출력:</mark> <mark style="color:$info;"></mark><mark style="color:$info;">`[{"content": ..., "search": ...}, ...]`</mark> <mark style="color:$info;"></mark><mark style="color:$info;">형태의 리스트</mark>
+  <mark style="color:$info;">입력: 문자열 쿼리, top\_k</mark>\ <mark style="color:$info;">출력:</mark> <mark style="color:$info;"></mark><mark style="color:$info;">`[{"content": ..., "source": ...}, ...]`</mark> <mark style="color:$info;"></mark><mark style="color:$info;">형태의 리스트</mark>
 
 > <mark style="background-color:red;">지금은 mock이지만, 실제 벡터DB로 교체할 때 이 형태를 그대로 지켜야 generate.py의 나머지 코드를 한 줄도 안 건드리고 검색부만 갈아 끼울 수 있다.</mark>
 
